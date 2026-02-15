@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MANRE MEGA - Ayam Crispy Paling Enak</title>
+    
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Fonts: Playfair Display (Mewah) & Plus Jakarta Sans (Modern) -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 3. React & Babel -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- 4. CUSTOM CSS -->
+    <style>
+        :root {
+            --primary-red: #C8102E; /* Merah */
+            --dark-bg: #0F0F0F;    /* Hitam */
+            --gold: #D4AF37;       /* Emas */
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #Fdfdfd;
+            color: #1a1a1a;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+        /* Smooth Reveal Animation */
+        @keyframes reveal {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-reveal { animation: reveal 0.8s ease-out forwards; }
+        
+        /* Shining/Glowing Animation for Cart */
+        @keyframes glow-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.7); transform: scale(1); }
+            50% { box-shadow: 0 0 0 20px rgba(200, 16, 46, 0); transform: scale(1.1); }
+            100% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0); transform: scale(1); }
+        }
+        .animate-glow { animation: glow-pulse 1s infinite; }
+
+        .glass-nav {
+            background: rgba(15, 15, 15, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(to right, #D4AF37, #F2D06B, #D4AF37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONS ---
+        const Icon = ({ children, className, size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>
+        );
+        const MenuIcon = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></Icon>;
+        const ShoppingBag = (props) => <Icon {...props}><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></Icon>;
+        const Phone = (props) => <Icon {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></Icon>;
+        const Star = (props) => <Icon {...props} fill={props.fill || "none"} strokeWidth="0"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></Icon>;
+        const ChevronRight = (props) => <Icon {...props}><path d="m9 18 6-6-6-6"/></Icon>;
+        const Minus = (props) => <Icon {...props}><path d="M5 12h14"/></Icon>;
+        const Plus = (props) => <Icon {...props}><path d="M5 12h14"/><path d="M12 5v14"/></Icon>;
+        const MapPin = (props) => <Icon {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></Icon>;
+        const Clock = (props) => <Icon {...props}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></Icon>;
+        const Facebook = (props) => <Icon {...props}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></Icon>;
+
+        const App = () => {
+          const [isMenuOpen, setIsMenuOpen] = useState(false);
+          const [scrolled, setScrolled] = useState(false);
+          const [cart, setCart] = useState([]);
+          const [isCartOpen, setIsCartOpen] = useState(false);
+          const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+          const [customerData, setCustomerData] = useState({ name: '', phone: '', address: '', notes: '' });
+          const [cartAnimating, setCartAnimating] = useState(false);
+
+          // Updated Data
+          const phoneNumber = "6282237908824"; 
+          const displayPhone = "0822-3790-8824";
+          const brandName = "MANRE MEGA";
+          const logoUrl = "https://image2url.com/r2/default/images/1770727496960-d9b7940a-e6a0-4bf6-b42f-98cf04ad281b.blob";
+          const address = "SIDENRENG RAPPANG (AJUBISSUE)";
+          const facebookUrl = "https://www.facebook.com/share/1CHpsnX1sb/?mibextid=wwXIfr";
+
+          useEffect(() => {
+            const handleScroll = () => setScrolled(window.scrollY > 50);
+            window.addEventListener('scroll', handleScroll);
+            return () => window.removeEventListener('scroll', handleScroll);
+          }, []);
+
+          const parsePrice = (priceStr) => parseInt(priceStr.replace(/[^0-9]/g, '')) || 0;
+
+          const addToCart = (item) => {
+            setCart(prev => {
+              const exist = prev.find(i => i.id === item.id);
+              return exist ? prev.map(i => i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i) : [...prev, { ...item, quantity: 1 }];
+            });
+            
+            // Trigger animation
+            setCartAnimating(true);
+            setTimeout(() => setCartAnimating(false), 800);
+          };
+
+          const updateQuantity = (id, delta) => {
+            setCart(prev => prev.map(item => item.id === id ? { ...item, quantity: Math.max(0, item.quantity + delta) } : item).filter(i => i.quantity > 0));
+          };
+
+          const totalPrice = cart.reduce((acc, item) => acc + (parsePrice(item.price) * item.quantity), 0);
+          const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+
+          const handleCheckoutWA = (e) => {
+            e.preventDefault();
+            let msg = `Halo ${brandName}, saya mau pesan nih:\n\n*DATA PEMESAN*\nNama: ${customerData.name}\nNo HP: ${customerData.phone}\nAlamat: ${customerData.address}\nCatatan: ${customerData.notes || '-'}\n\n*DAFTAR PESANAN*\n`;
+            cart.forEach((item, index) => {
+                const subTotal = parsePrice(item.price) * item.quantity;
+                msg += `${index + 1}. ${item.name} (${item.quantity}x) - Rp ${subTotal.toLocaleString('id-ID')}\n`;
+            });
+            msg += `\n*TOTAL BAYAR: Rp ${totalPrice.toLocaleString('id-ID')}*`;
+            msg += `\n\nMohon infonya ya kak. Makasih!`;
+            window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+            setCart([]); setIsCheckoutOpen(false); setIsCartOpen(false);
+          };
+
+          const handleWhatsAppContact = () => window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent("Halo " + brandName + ", saya mau tanya-tanya...")}`, '_blank');
+
+          // --- MENU DATA ---
+          const menuItems = [
+            { id: 1, category: "Makanan", name: "Ayam Krispi", price: "Rp 10.000", desc: "Ayam goreng tepung renyah, bumbunya pas banget.", image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&q=80&w=800", rating: 5 },
+            { id: 2, category: "Makanan", name: "Ayam Geprek", price: "Rp 12.000", desc: "Ayam krispi digeprek sambal bawang, pedasnya nampol!", image: "https://image2url.com/r2/default/images/1771116679643-6e4f1a9c-e9ea-4f3c-badf-35330ba4bb1e.blob", rating: 5 },
+            { id: 3, category: "Makanan", name: "Ayam Lalapan", price: "Rp 25.000", desc: "Paket lengkap: nasi hangat, ayam, tahu, tempe, lalapan segar.", image: "https://image2url.com/r2/default/images/1771114886649-05fdc8ee-3fce-4422-9f5a-5937b4035f5b.blob", rating: 4.9 },
+            { id: 5, category: "Makanan", name: "Mie Jebew", price: "Rp 12.000", desc: "Mie pedas bumbu chili oil, rasanya bikin nagih.", image: "https://image2url.com/r2/default/images/1771114863773-d7419156-045e-4804-bfec-31fcdf73f7e1.blob", rating: 4.9 },
+            { id: 6, category: "Makanan", name: "Nasi Bakar", price: "Rp 20.000", desc: "Nasi wangi isi ayam suwir, dibungkus daun pisang.", image: "https://image2url.com/r2/default/images/1771116678324-349ce9b5-83b8-4942-886f-0e294fb60152.blob", rating: 4.9 },
+            { id: 12, category: "Makanan", name: "Nasi Putih", price: "Rp 5.000", desc: "Nasi putih pulen dan hangat, pas buat teman makan ayam.", image: "https://image2url.com/r2/default/images/1771116680907-835502b2-8da8-4883-af27-3c12bef8b3ad.blob", rating: 5 },
+            { id: 8, category: "Minuman", name: "Es Teler", price: "Rp 10.000", desc: "Segar! Ada alpukat, nangka, dan kelapa muda.", image: "https://image2url.com/r2/default/images/1771114885763-32d1a9f0-8638-4467-bad4-1787f11707b1.blob", rating: 4.9 },
+            { id: 9, category: "Minuman", name: "Es Kopi", price: "Rp 8.000", desc: "Kopi susu gula aren, manisnya pas.", image: "https://image2url.com/r2/default/images/1771114864778-4ef5ca4e-748d-47d9-be2d-8440c381f5a0.blob", rating: 4.9 },
+            { id: 10, category: "Minuman", name: "Es Teh", price: "Rp 5.000", desc: "Teh manis dingin, simpel dan menyegarkan.", image: "https://image2url.com/r2/default/images/1771114884757-63f33d4a-5ae4-48a6-af1c-bf87376199df.blob", rating: 4.9 },
+            { id: 11, category: "Minuman", name: "Pop Ice", price: "Rp 5.000", desc: "Minuman blender aneka rasa, favorit anak-anak.", image: "https://image2url.com/r2/default/images/1771114887654-02ceb133-49b7-4323-8b80-c67abff3fd75.blob", rating: 4.9 }
+          ];
+
+          const foodItems = menuItems.filter(item => item.category === 'Makanan');
+          const drinkItems = menuItems.filter(item => item.category === 'Minuman');
+
+          return (
+            <div className="flex flex-col min-h-screen">
+              
+              {/* NAVBAR - Transparent & Elegant */}
+              <nav className={`fixed w-full z-40 transition-all duration-500 border-b border-transparent ${scrolled ? 'glass-nav py-4 border-white/5' : 'bg-transparent py-6'}`}>
+                <div className="container mx-auto px-6 lg:px-12 flex justify-between items-center">
+                  <div className="flex items-center gap-4">
+                    <img src={logoUrl} alt="Logo" className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-white/20 object-cover" />
+                    <span className="font-serif text-xl md:text-2xl font-bold tracking-widest text-white">
+                      MANRE MEGA
+                    </span>
+                  </div>
+
+                  {/* Desktop Menu */}
+                  <div className="hidden md:flex items-center gap-10">
+                    {['Home', 'Tentang Kami', 'Menu'].map((item) => (
+                       <a key={item} href={`#${item === 'Tentang Kami' ? 'about' : item.toLowerCase()}`} 
+                          className="text-sm font-medium tracking-widest text-white/80 hover:text-[#D4AF37] transition-all uppercase">
+                         {item}
+                       </a>
+                    ))}
+                    <button onClick={handleWhatsAppContact} className="border border-[#D4AF37] text-[#D4AF37] px-6 py-2.5 rounded-none hover:bg-[#D4AF37] hover:text-black transition-all text-sm tracking-widest uppercase font-bold">
+                       Catering
+                    </button>
+                  </div>
+
+                  {/* Mobile Toggle */}
+                  <button className="md:hidden text-white p-2" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+                    {isMenuOpen ? <X size={24} /> : <MenuIcon size={24} />}
+                  </button>
+                </div>
+
+                {/* Mobile Menu Overlay */}
+                {isMenuOpen && (
+                  <div className="absolute top-full left-0 w-full bg-[#0F0F0F] border-t border-white/10 py-8 px-6 flex flex-col gap-6 h-screen">
+                    {['Home', 'Tentang Kami', 'Menu'].map((item) => (
+                        <a key={item} href={`#${item === 'Tentang Kami' ? 'about' : item.toLowerCase()}`} 
+                           className="text-white font-serif text-3xl font-light" onClick={() => setIsMenuOpen(false)}>
+                          {item}
+                        </a>
+                    ))}
+                    <button onClick={handleWhatsAppContact} className="bg-[#D4AF37] text-black py-4 mt-4 font-bold tracking-widest uppercase">
+                        Catering
+                    </button>
+                  </div>
+                )}
+              </nav>
+
+              {/* HERO SECTION */}
+              <section id="home" className="relative min-h-screen bg-[#0F0F0F] flex items-center overflow-hidden">
+                 <div className="absolute top-0 right-0 w-full md:w-[55%] h-full">
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#0F0F0F] via-[#0F0F0F]/50 to-transparent z-10 md:via-[#0F0F0F]/20"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F0F0F] to-transparent z-10 md:hidden"></div>
+                    <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&q=80&w=1200" 
+                         className="w-full h-full object-cover object-center animate-reveal" alt="Luxury Dining" />
+                 </div>
+                 <div className="container mx-auto px-6 lg:px-12 relative z-20 pt-20 md:pt-0">
+                    <div className="max-w-xl">
+                       <div className="flex items-center gap-4 mb-6">
+                          <div className="h-[1px] w-12 bg-[#D4AF37]"></div>
+                          <span className="text-[#D4AF37] tracking-[0.2em] text-sm uppercase font-medium">Rasanya Juara!</span>
+                       </div>
+                       <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif text-white leading-[1.1] mb-8">
+                          Jagonya <br/>
+                          <span className="italic gold-gradient-text">Ayam Krispi</span>
+                       </h1>
+                       <p className="text-gray-400 text-lg leading-relaxed mb-10 max-w-md font-light">
+                          Cobain ayam goreng paling enak di sini. Bumbunya meresap sampai ke tulang, kulitnya garing, dimakan fresh makin mantap.
+                       </p>
+                       <div className="flex flex-col sm:flex-row gap-6">
+                          <button onClick={() => document.getElementById('menu').scrollIntoView({ behavior: 'smooth' })} 
+                                  className="bg-[#D4AF37] text-black px-10 py-4 font-bold tracking-widest uppercase hover:bg-white transition-all duration-300">
+                             Lihat Menu
+                          </button>
+                          <button onClick={handleWhatsAppContact} className="text-white px-10 py-4 border border-white/30 font-bold tracking-widest uppercase hover:border-[#D4AF37] hover:text-[#D4AF37] transition-all duration-300">
+                             Pesan WA
+                          </button>
+                       </div>
+                    </div>
+                 </div>
+              </section>
+
+              {/* FEATURES */}
+              <section className="py-24 bg-white">
+                 <div className="container mx-auto px-6 lg:px-12">
+                    <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-100 border-t border-b border-gray-100">
+                       {[
+                         { title: "Bumbu Meresap", desc: "Racikan bumbu spesial yang terasa gurih sampai ke dalam daging." },
+                         { title: "Harga Murah", desc: "Rasa bintang lima, tapi harga tetap ramah di kantong." },
+                         { title: "Selalu Fresh", desc: "Ayam selalu segar, digoreng langsung saat kamu pesan." }
+                       ].map((f, i) => (
+                          <div key={i} className="py-12 md:px-12 text-center group hover:bg-gray-50 transition-colors duration-500">
+                             <h3 className="text-2xl font-serif font-bold text-gray-900 mb-4 group-hover:text-[#C8102E] transition-colors">{f.title}</h3>
+                             <p className="text-gray-500 font-light leading-relaxed">{f.desc}</p>
+                          </div>
+                       ))}
+                    </div>
+                 </div>
+              </section>
+
+              {/* ABOUT SECTION */}
+              <section id="about" className="py-24 bg-[#F8F8F8]">
+                 <div className="container mx-auto px-6 lg:px-12">
+                    <div className="flex flex-col md:flex-row items-center gap-16 lg:gap-24">
+                       <div className="w-full md:w-1/2 relative">
+                          <div className="aspect-[4/5] overflow-hidden bg-gray-200 shadow-2xl">
+                             <img src="https://image2url.com/r2/default/images/1771116109205-c626b91a-9250-49ae-ab69-6aebd9739f67.blob" 
+                                  className="w-full h-full object-cover transition-transform duration-1000 hover:scale-105" alt="About" />
+                          </div>
+                          <div className="absolute -bottom-6 -right-6 w-full h-full border-2 border-[#D4AF37]/30 -z-10 hidden md:block"></div>
+                       </div>
+                       
+                       <div className="w-full md:w-1/2">
+                          <span className="text-[#C8102E] tracking-widest text-xs uppercase font-bold mb-4 block">Tentang Manre Mega</span>
+                          <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif text-gray-900 mb-8 leading-tight">
+                             Rasa Bintang Lima, <br/><i className="text-gray-400">Harga Kaki Lima</i>
+                          </h2>
+                          <div className="w-20 h-[2px] bg-[#D4AF37] mb-8"></div>
+                          <p className="text-gray-600 text-lg leading-relaxed font-light mb-8">
+                             Kami jualan ayam goreng yang rasanya enak banget tapi murah meriah. Kami percaya makanan enak gak harus mahal. Gorengnya pas, bumbunya mantap, fresh, dan kriuknya bikin nagih.
+                          </p>
+                          <button onClick={handleWhatsAppContact} className="inline-flex items-center gap-3 text-black font-bold uppercase tracking-widest border-b border-black pb-1 hover:text-[#C8102E] hover:border-[#C8102E] transition-all">
+                             Hubungi Kami <ChevronRight size={16}/>
+                          </button>
+                       </div>
+                    </div>
+                 </div>
+              </section>
+
+              {/* MENU SECTION - FIXED LAYOUT */}
+              <section id="menu" className="py-24 bg-white">
+                 <div className="container mx-auto px-6 lg:px-12">
+                    <div className="text-center mb-20 max-w-3xl mx-auto">
+                       <span className="text-[#D4AF37] text-sm font-bold tracking-widest uppercase mb-3 block">Daftar Menu</span>
+                       <h2 className="text-4xl md:text-6xl font-serif text-gray-900 mb-6">Menu Paling Laris</h2>
+                       <p className="text-gray-500 font-light">Pilih menu kesukaanmu. Semuanya enak, halal, dan pastinya bikin kenyang.</p>
+                    </div>
+
+                    {[
+                       { title: "Makanan", items: foodItems },
+                       { title: "Minuman", items: drinkItems }
+                    ].map((section, idx) => (
+                       <div key={idx} className="mb-20 last:mb-0">
+                          <h3 className="text-3xl font-serif text-gray-900 mb-10 border-l-4 border-[#C8102E] pl-6">{section.title}</h3>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                             {section.items.map((item) => (
+                                <div key={item.id} className="group cursor-pointer flex flex-col h-full bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-300 transform hover:-translate-y-1" onClick={() => addToCart(item)}>
+                                   
+                                   {/* Image Container with Aspect Ratio */}
+                                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
+                                      <img src={item.image} alt={item.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                                      {/* Rating Badge */}
+                                      <div className="absolute top-2 right-2 bg-white px-2 py-1 rounded-md shadow-sm flex items-center gap-1">
+                                          <Star size={10} className="text-[#D4AF37] fill-[#D4AF37]"/> 
+                                          <span className="text-xs font-bold">{item.rating}</span>
+                                      </div>
+                                   </div>
+                                   
+                                   {/* Content Container - Uses Flex Grow to push button down */}
+                                   <div className="p-4 flex flex-col flex-grow">
+                                      <div className="flex justify-between items-start mb-2">
+                                         <h4 className="font-serif text-lg font-bold text-gray-900 leading-tight group-hover:text-[#C8102E] transition-colors">{item.name}</h4>
+                                         <span className="text-[#D4AF37] font-bold text-lg whitespace-nowrap ml-2">{item.price.replace('Rp ', '')}K</span>
+                                      </div>
+                                      
+                                      <p className="text-gray-500 text-sm font-light leading-relaxed mb-4 flex-grow line-clamp-3">{item.desc}</p>
+                                      
+                                      {/* Fixed Bottom Button */}
+                                      <button className="w-full bg-[#C8102E] hover:bg-[#A00D24] text-white py-2.5 rounded-lg font-bold uppercase text-sm tracking-wider transition-colors mt-auto">
+                                         PESAN
+                                      </button>
+                                   </div>
+                                </div>
+                             ))}
+                          </div>
+                       </div>
+                    ))}
+                 </div>
+              </section>
+
+              {/* FOOTER */}
+              <footer className="bg-[#0F0F0F] text-white pt-24 pb-12">
+                 <div className="container mx-auto px-6 lg:px-12">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-12 border-b border-white/10 pb-16 mb-12">
+                       <div className="md:col-span-2 pr-12">
+                          <span className="font-serif text-3xl font-bold block mb-6">MANRE MEGA</span>
+                          <p className="text-gray-400 font-light leading-relaxed max-w-sm mb-8">
+                             Jualan ayam krispi enak, murah, dan halal. Cocok buat makan siang atau malam bareng keluarga.
+                          </p>
+                          <div className="flex gap-4">
+                             <a href="#" className="text-xs uppercase tracking-widest text-[#D4AF37] hover:text-white transition-colors">Instagram</a>
+                             <a href={facebookUrl} target="_blank" className="text-xs uppercase tracking-widest text-[#D4AF37] hover:text-white transition-colors">Facebook</a>
+                             <a href={`https://wa.me/${phoneNumber}`} target="_blank" className="text-xs uppercase tracking-widest text-[#D4AF37] hover:text-white transition-colors">WhatsApp</a>
+                          </div>
+                       </div>
+                       <div>
+                          <h4 className="font-serif text-xl mb-6">Menu</h4>
+                          <ul className="space-y-4 text-gray-400 font-light">
+                             <li><a href="#" className="hover:text-[#D4AF37] transition-colors">Ayam Krispi</a></li>
+                             <li><a href="#" className="hover:text-[#D4AF37] transition-colors">Ayam Geprek</a></li>
+                             <li><a href="#" className="hover:text-[#D4AF37] transition-colors">Minuman Segar</a></li>
+                          </ul>
+                       </div>
+                       <div>
+                          <h4 className="font-serif text-xl mb-6">Kontak</h4>
+                          <ul className="space-y-4 text-gray-400 font-light">
+                             <li>{address}</li>
+                             <li>{displayPhone}</li>
+                             <li>Buka jam 10 pagi - 10 malam</li>
+                          </ul>
+                       </div>
+                    </div>
+                    <div className="flex flex-col md:flex-row justify-between items-center text-xs text-gray-500 uppercase tracking-widest">
+                       <p>&copy; {new Date().getFullYear()} Manre Mega. All Rights Reserved.</p>
+                       <p>Dibuat dengan Hati</p>
+                    </div>
+                 </div>
+              </footer>
+
+              {/* FLOATING CART */}
+              {totalItems > 0 && (
+                <button onClick={() => setIsCartOpen(true)} className={`fixed bottom-8 right-8 z-50 bg-[#C8102E] text-white px-6 py-4 rounded-full shadow-2xl flex items-center justify-center gap-3 transition-transform duration-300 border-4 border-white ${cartAnimating ? 'animate-glow' : 'hover:scale-105'}`}>
+                   <ShoppingBag size={24} />
+                   <span className="font-bold text-sm uppercase tracking-wider">Lihat Pesanan</span>
+                   <span className="bg-[#D4AF37] text-black text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full">{totalItems}</span>
+                </button>
+              )}
+
+              {/* CART MODAL */}
+              {isCartOpen && (
+                <div className="fixed inset-0 z-[60] flex justify-end">
+                  <div className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity" onClick={() => setIsCartOpen(false)}></div>
+                  <div className="bg-white w-full md:max-w-md h-full shadow-2xl z-10 flex flex-col animate-reveal">
+                    <div className="p-8 border-b border-gray-100 flex justify-between items-center">
+                      <h3 className="font-serif text-2xl text-gray-900">Pesanan Anda</h3>
+                      <button onClick={() => setIsCartOpen(false)} className="hover:rotate-90 transition-transform"><X size={24} /></button>
+                    </div>
+                    
+                    <div className="p-8 overflow-y-auto flex-grow">
+                      {cart.length === 0 ? (
+                        <div className="h-full flex flex-col items-center justify-center text-gray-400">
+                           <ShoppingBag size={48} className="mb-4 opacity-20"/>
+                           <p>Keranjang masih kosong</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-6">
+                          {cart.map((item) => (
+                            <div key={item.id} className="flex gap-4">
+                              <img src={item.image} className="w-20 h-20 object-cover bg-gray-100" alt={item.name} />
+                              <div className="flex-grow">
+                                <h4 className="font-serif text-lg text-gray-900 mb-1">{item.name}</h4>
+                                <p className="text-[#C8102E] font-medium text-sm mb-2">{item.price}</p>
+                                <div className="flex items-center gap-4">
+                                   <button onClick={() => updateQuantity(item.id, -1)} className="text-gray-400 hover:text-black"><Minus size={16}/></button>
+                                   <span className="text-sm font-bold">{item.quantity}</span>
+                                   <button onClick={() => updateQuantity(item.id, 1)} className="text-gray-400 hover:text-black"><Plus size={16}/></button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    
+                    {cart.length > 0 && (
+                      <div className="p-8 bg-gray-50 border-t border-gray-100">
+                        <div className="flex justify-between items-center mb-6 text-xl font-serif">
+                          <span>Total Bayar</span>
+                          <span className="font-bold text-[#C8102E]">Rp {totalPrice.toLocaleString('id-ID')}</span>
+                        </div>
+                        <button onClick={() => { setIsCartOpen(false); setIsCheckoutOpen(true); }} className="w-full bg-[#0F0F0F] text-white py-4 font-bold tracking-widest uppercase hover:bg-[#C8102E] transition-colors">
+                          Lanjut Pesan
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* CHECKOUT MODAL - Fixed Form Inputs */}
+              {isCheckoutOpen && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                  <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsCheckoutOpen(false)}></div>
+                  <div className="bg-white w-full md:max-w-md p-8 shadow-2xl z-10 animate-reveal rounded-lg max-h-[90vh] overflow-y-auto">
+                    <div className="flex justify-between items-center mb-6">
+                      <h3 className="font-serif text-2xl text-gray-900">DETAIL PESANAN</h3>
+                      <button onClick={() => setIsCheckoutOpen(false)}><X size={24}/></button>
+                    </div>
+                    
+                    <form onSubmit={handleCheckoutWA} className="space-y-6">
+                      <div className="space-y-1">
+                          <label className="text-sm font-bold text-gray-600 uppercase tracking-wide">Nama Lengkap</label>
+                          <input required type="text" className="w-full p-3 border border-gray-300 rounded-md focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-colors" 
+                                 placeholder="Masukkan nama Anda"
+                                 value={customerData.name} 
+                                 onChange={(e) => setCustomerData({...customerData, name: e.target.value})} />
+                      </div>
+
+                      <div className="space-y-1">
+                          <label className="text-sm font-bold text-gray-600 uppercase tracking-wide">Nomor WhatsApp</label>
+                          <input required type="tel" className="w-full p-3 border border-gray-300 rounded-md focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-colors" 
+                                 placeholder="Contoh: 08123456789"
+                                 value={customerData.phone} 
+                                 onChange={(e) => setCustomerData({...customerData, phone: e.target.value})} />
+                      </div>
+
+                      <div className="space-y-1">
+                          <label className="text-sm font-bold text-gray-600 uppercase tracking-wide">Alamat Lengkap</label>
+                          <textarea required className="w-full p-3 border border-gray-300 rounded-md focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-colors h-24 resize-none" 
+                                    placeholder="Jalan, Nomor Rumah, RT/RW..."
+                                    value={customerData.address} 
+                                    onChange={(e) => setCustomerData({...customerData, address: e.target.value})}></textarea>
+                      </div>
+
+                      <div className="space-y-1">
+                          <label className="text-sm font-bold text-gray-600 uppercase tracking-wide">Catatan (Opsional)</label>
+                          <input type="text" className="w-full p-3 border border-gray-300 rounded-md focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-colors" 
+                                 placeholder="Contoh: Sambal dipisah"
+                                 value={customerData.notes} 
+                                 onChange={(e) => setCustomerData({...customerData, notes: e.target.value})} />
+                      </div>
+                      
+                      <div className="flex justify-between items-center py-4 border-t border-b border-gray-100 mt-8">
+                        <span className="text-gray-500">Total Pembayaran</span>
+                        <span className="font-serif text-xl font-bold text-[#C8102E]">Rp {totalPrice.toLocaleString('id-ID')}</span>
+                      </div>
+                      
+                      <button type="submit" className="w-full bg-[#25D366] text-white py-4 font-bold tracking-widest uppercase hover:bg-[#128C7E] transition-colors flex items-center justify-center gap-2 rounded-md">
+                        <Phone size={20} /> Pesan
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
